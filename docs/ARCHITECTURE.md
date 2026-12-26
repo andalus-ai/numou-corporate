@@ -1,0 +1,75 @@
+# Numou Corporate architecture
+
+## Mission
+
+Provide reusable corporate-domain capabilities for representing legal entities and the structures and governance relationships around them. The repository is not a general ERP container and must not absorb capabilities merely because companies use them.
+
+## Core concepts
+
+### Legal entity and company
+
+A legal entity is the legally recognized organization registered under a jurisdiction and legal form. A company profile is a business-facing representation associated with a legal entity. A future design may support non-company legal entities and unincorporated organizations; avoid encoding all organizations as one narrow company type.
+
+Do not equate:
+- legal entity with tenant;
+- legal entity with Party/person identity;
+- company profile with tenant/product settings;
+- branch with legal subsidiary;
+- corporate office with a security role;
+- shareholder with employee.
+
+Use existing PartyId for parties. LegalEntityId and OrganizationUnitId should be introduced only as distinct corporate concepts with documented semantics.
+
+### Organization structure
+
+Model corporate structure independently from workforce assignments. Organizational units and branches represent structure and reporting relationships. Employees, employment contracts, job catalog, and assignments remain Workforce capabilities. A branch is not automatically a separate legal entity.
+
+### Ownership and governance
+
+Ownership records should represent a party's holding in a legal entity, with effective dates and traceable changes. Governance records should represent offices, appointments, mandates, committees, resolutions, and decisions. Avoid storing percentages as floating-point values; define precision, share class, denominator, and effective period before implementing ownership calculations.
+
+### Compliance
+
+Corporate compliance models obligations applicable to a legal entity or corporate structure, assessment state, due dates, evidence references, exceptions, and remediation. Regulatory catalogs and jurisdiction-specific interpretation should be pluggable. File bytes belong to Numou Document; approval execution belongs to workflow; access decisions belong to Security.
+
+## Layering
+
+Target dependency direction:
+
+```text
+API / adapters
+     |
+Application use cases and ports
+     |
+Corporate domain model
+     |
+Numou Foundation contracts
+```
+
+- Domain: identifiers, value objects, aggregates, invariants, domain events.
+- Application: commands, queries, handlers, transaction/UoW ports, policy interfaces.
+- Adapters: persistence, messaging, REST/gRPC, external registries.
+- BOM: dependency alignment only; no runtime business logic.
+
+Do not add infrastructure dependencies to domain modules. Cross-repository integrations should use published public contracts, not sibling-repository source paths or internal implementation packages.
+
+## Tenant and actor context
+
+Tenant context is supplied by the application/platform boundary and enforced by the persistence/application adapter. Domain objects may carry tenant ownership only when it is a real invariant of that concept. Do not make every domain aggregate tenant-aware by default.
+
+Actor identity should reference canonical identity/party contracts. Authorization is delegated to Security. Audit records should be emitted through the shared audit contract; domain events describe business facts and are not a substitute for a security-grade audit trail.
+
+## Domain event guidance
+
+Publish business facts such as legal-entity registered, legal name changed, organization unit established, ownership changed, director appointed, resolution adopted, and compliance assessment completed. Events should have stable names, schema versions, occurrence time, aggregate identity, and correlation/causation metadata supplied by shared messaging contracts. Do not publish sensitive document contents or unnecessary personal data.
+
+## Migration principles
+
+The current model is an early baseline. Refactor additively:
+1. establish ownership and contract tests;
+2. introduce new focused concepts and migration paths;
+3. deprecate mixed-responsibility fields and methods;
+4. migrate consumers;
+5. remove legacy APIs only in a documented breaking release.
+
+No data migration or compatibility break should be made without an explicit consumer inventory.
