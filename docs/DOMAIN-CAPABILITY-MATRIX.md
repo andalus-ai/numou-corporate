@@ -30,7 +30,15 @@ The current repository is an early Maven multi-module project with:
 - `numou-compliance`: compliance requirement, regulation, audit-log entry, identifiers, and status/action/control value objects.
 - `bom`: a corporate BOM.
 
-## M1 implementation status\n\n- Added `LegalEntity` as a separate aggregate associated with canonical `PartyId`.\n- Added `LegalEntityId`, `LegalEntityStatus`, jurisdiction-scoped `RegistrationIdentifier`, and `LegalEntityRegistered` domain event.\n- Added lifecycle invariant tests for registration prerequisites, jurisdiction matching, suspension/reinstatement, dissolution, and terminal-state behavior.\n- Added a direct `numou-ecosystem-domain` dependency to reuse PartyId.\n- Kept legacy `Company` unchanged for compatibility; its mixed configuration fields remain a migration concern.\n\n## Initial findings requiring follow-up
+## M1 implementation status
+
+- Added `LegalEntity` as a separate aggregate associated with canonical `PartyId`.
+- Added `LegalEntityId`, `LegalEntityStatus`, jurisdiction-scoped `RegistrationIdentifier`, and `LegalEntityRegistered` domain event.
+- Added lifecycle invariant tests for registration prerequisites, jurisdiction matching, suspension/reinstatement, dissolution, and terminal-state behavior.
+- Added a direct `numou-ecosystem-domain` dependency to reuse PartyId.
+- Kept legacy `Company` unchanged for compatibility; its mixed configuration fields remain a migration concern.
+
+## Initial findings requiring follow-up
 
 1. `Company` remains a compatibility-era aggregate and currently combines legal/corporate profile data with tenant/product configuration, security settings, employee count, and branding. `LegalEntity` is now the focused legal-registration aggregate. Inventory consumers and persistence mappings before migrating or deprecating Company fields.
 2. `Role` contains permission management. Permission definitions and authorization decisions belong to Numou Security; corporate governance offices are distinct from security roles.
