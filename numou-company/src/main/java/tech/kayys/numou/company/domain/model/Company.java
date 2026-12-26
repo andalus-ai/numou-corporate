@@ -13,9 +13,12 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Company aggregate root.
- * Represents the core organization entity in the ERP system.
+ * @deprecated Compatibility-era aggregate mixing corporate profile with tenant,
+ * product, branding, workforce-count, and security configuration. Use
+ * {@link CompanyProfile} for descriptive profile data and {@link LegalEntity}
+ * for legal registration. Migrate consumers before removing this type.
  */
+@Deprecated(since = "0.2.0", forRemoval = false)
 public final class Company extends AbstractAggregateRoot<CompanyId> {
     
     private static final long serialVersionUID = 1L;
@@ -318,6 +321,8 @@ public final class Company extends AbstractAggregateRoot<CompanyId> {
     /**
      * Company settings value object.
      */
+    /** @deprecated Settings in this value object belong to Tenancy, product configuration, Branding, and Security. */
+    @Deprecated(since = "0.2.0", forRemoval = false)
     public static final class CompanySettings implements ValueObject {
         private static final long serialVersionUID = 1L;
         
