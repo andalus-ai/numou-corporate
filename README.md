@@ -21,11 +21,11 @@ Numou Corporate is a bounded capability in the Numou ecosystem. It complements (
 - Accounting, billing, treasury, or financial statements
 - Document byte storage or workflow engine implementation
 
-Reuse canonical Numou contracts and reference their identifiers. In particular, use PartyId for people and organizations represented by the shared Party foundation; do not create a parallel identity registry.
+Reuse canonical Numou contracts and reference their identifiers. In particular, use `Party` / `PartyId` from `numou-ecosystem-domain` for people and organizations; do not create a parallel identity registry. `LegalEntityId` identifies the corporate legal-registration record and is not interchangeable with PartyId or TenantId. The application boundary validates that a referenced Party exists and is an organization.
 
 ## Repository layout
 
-- `numou-company` — initial company and organization domain baseline.
+- `numou-company` — legal-entity and company/organization domain baseline. Its `LegalEntity` aggregate is the focused legal-registration model; legacy `Company` remains for compatibility pending consumer migration.
 - `numou-compliance` — initial corporate compliance domain baseline.
 - `bom` — dependency alignment for corporate artifacts.
 - `docs/DOMAIN-CAPABILITY-MATRIX.md` — capability ownership and migration sequence.

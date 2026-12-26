@@ -18,9 +18,17 @@ Do not equate:
 - corporate office with a security role;
 - shareholder with employee.
 
-Use existing PartyId for parties. LegalEntityId and OrganizationUnitId should be introduced only as distinct corporate concepts with documented semantics.
+Use the canonical `Party` and `PartyId` from `numou-ecosystem-domain` as the cross-domain identity. A `LegalEntity` is a corporate legal-registration aggregate associated with an organization Party; it is not a second Party registry. `LegalEntityId` identifies the corporate legal record and is deliberately distinct from both `PartyId` and `TenantId`. The application boundary must verify that the referenced Party exists and has `PartyKind.ORGANIZATION`; the aggregate must not duplicate that identity lookup. `OrganizationUnitId` remains a future corporate concept and should be introduced only with documented hierarchy semantics.
 
-### Organization structure
+#### Implemented legal-entity baseline (M1)
+
+`numou-company` now contains an additive `LegalEntity` aggregate, `LegalEntityId`, `LegalEntityStatus`, `RegistrationIdentifier`, and the `corporate.legal-entity.registered` domain event. The aggregate owns legal name, jurisdiction, legal-form code, registration identifier, and lifecycle transitions (draft, registered, suspended, reinstated, dissolved). Registration identifiers are scoped to the entity jurisdiction. The aggregate does not own Party creation, tenant settings, branding, currency defaults, security settings, employee counts, or document bytes.
+
+`Company` remains in place as a compatibility-era profile aggregate. Do not silently migrate or remove its fields until consumers and persistence mappings have been inventoried. Its tenant/product configuration and security-related settings should be extracted to their owning capabilities in later additive migrations.
+
+The company domain module depends on `numou-ecosystem-domain` solely to reference the canonical `PartyId`; ecosystem domain itself depends on Foundation, so this does not introduce a dependency cycle.
+
+## Organization structure
 
 Model corporate structure independently from workforce assignments. Organizational units and branches represent structure and reporting relationships. Employees, employment contracts, job catalog, and assignments remain Workforce capabilities. A branch is not automatically a separate legal entity.
 
