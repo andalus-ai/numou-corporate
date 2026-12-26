@@ -2,7 +2,6 @@ package tech.kayys.numou.company.domain.model;
 
 import tech.kayys.numou.company.domain.identifier.CompanyProfileId;
 import tech.kayys.numou.company.domain.identifier.LegalEntityId;
-import tech.kayys.numou.company.domain.valueobject.Address;
 import tech.kayys.numou.ecosystem.domain.party.PartyId;
 import tech.kayys.numou.foundation.domain.entity.AbstractAggregateRoot;
 
@@ -27,12 +26,9 @@ public final class CompanyProfile extends AbstractAggregateRoot<CompanyProfileId
     private PartyId partyId;
     private LegalEntityId legalEntityId;
     private String displayName;
-    private String email;
-    private String phone;
     private String website;
     private String industry;
     private String businessType;
-    private Address address;
 
     private CompanyProfile(CompanyProfileId id) {
         super(Objects.requireNonNull(id, "id cannot be null"));
@@ -54,26 +50,19 @@ public final class CompanyProfile extends AbstractAggregateRoot<CompanyProfileId
         return profile;
     }
 
-    public void updateContactInformation(String email, String phone, String website) {
-        this.email = optionalText(email, "email");
-        this.phone = optionalText(phone, "phone");
-        this.website = optionalText(website, "website");
+    public void updateBusinessDescription(String industry, String businessType) {
+        this.industry = optionalText(industry);
+        this.businessType = optionalText(businessType);
         touch();
     }
 
-    public void updateBusinessDescription(String industry, String businessType) {
-        this.industry = optionalText(industry, "industry");
-        this.businessType = optionalText(businessType, "businessType");
+    public void changeWebsite(String website) {
+        this.website = optionalText(website);
         touch();
     }
 
     public void changeDisplayName(String displayName) {
         this.displayName = requireText(displayName, "displayName");
-        touch();
-    }
-
-    public void changeAddress(Address address) {
-        this.address = address;
         touch();
     }
 
@@ -97,7 +86,7 @@ public final class CompanyProfile extends AbstractAggregateRoot<CompanyProfileId
         return normalized;
     }
 
-    private static String optionalText(String value, String field) {
+    private static String optionalText(String value) {
         if (value == null) {
             return null;
         }
@@ -108,10 +97,7 @@ public final class CompanyProfile extends AbstractAggregateRoot<CompanyProfileId
     public PartyId getPartyId() { return partyId; }
     public LegalEntityId getLegalEntityId() { return legalEntityId; }
     public String getDisplayName() { return displayName; }
-    public String getEmail() { return email; }
-    public String getPhone() { return phone; }
     public String getWebsite() { return website; }
     public String getIndustry() { return industry; }
     public String getBusinessType() { return businessType; }
-    public Address getAddress() { return address; }
 }
