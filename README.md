@@ -25,14 +25,14 @@ Reuse canonical Numou contracts and reference their identifiers. In particular, 
 
 ## Repository layout
 
-- `numou-company` — legal-entity and company/organization domain baseline. Its `LegalEntity` aggregate is the focused legal-registration model; legacy `Company` remains for compatibility pending consumer migration.
+- `numou-company` — legal-entity and company-profile domain. `LegalEntity` owns legal registration; `CompanyProfile` owns business-facing descriptive profile metadata. Legacy `Company` and `CompanyRepository` remain deprecated compatibility contracts pending consumer and persistence migration.
 - `numou-compliance` — initial corporate compliance domain baseline.
 - `bom` — dependency alignment for corporate artifacts.
 - `docs/DOMAIN-CAPABILITY-MATRIX.md` — capability ownership and migration sequence.
 - `docs/ARCHITECTURE.md` — domain concepts, boundaries, layering, and integration rules.
 - `AGENTS.md` — concise repository policies for contributors and coding agents.
 
-The current modules are an early domain baseline. Their existing models include mixed responsibilities that are documented for incremental consolidation; do not assume every legacy field is part of the intended target model.
+The current modules are an early domain baseline. Legacy models include mixed responsibilities and are retained only for compatibility; do not treat every legacy field as part of the target domain model.
 
 ## Build
 

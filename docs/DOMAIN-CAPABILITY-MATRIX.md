@@ -36,20 +36,24 @@ The current repository is an early Maven multi-module project with:
 - Added `LegalEntityId`, `LegalEntityStatus`, jurisdiction-scoped `RegistrationIdentifier`, and `LegalEntityRegistered` domain event.
 - Added lifecycle invariant tests for registration prerequisites, jurisdiction matching, suspension/reinstatement, dissolution, and terminal-state behavior.
 - Added a direct `numou-ecosystem-domain` dependency to reuse PartyId.
-- Kept legacy `Company` unchanged for compatibility; its mixed configuration fields remain a migration concern.
+- Added `CompanyProfile` / `CompanyProfileId` for descriptive business profile data, referencing canonical PartyId and optional LegalEntityId.
+- Deprecated legacy `Company`, `CompanySettings`, and `CompanyRepository` without removing APIs. Their consumer and persistence migration remains outstanding.
 
 ## Initial findings requiring follow-up
 
-1. `Company` remains a compatibility-era aggregate and currently combines legal/corporate profile data with tenant/product configuration, security settings, employee count, and branding. `LegalEntity` is now the focused legal-registration aggregate. Inventory consumers and persistence mappings before migrating or deprecating Company fields.
-2. `Role` contains permission management. Permission definitions and authorization decisions belong to Numou Security; corporate governance offices are distinct from security roles.
-3. `Department` should be evaluated as an organizational unit, not an employee/HR aggregate.
-4. `AuditLogEntry` carries tenant and actor/session/network details and attempts to model shared platform audit. Reuse the canonical audit capability; corporate should publish domain events and retain business evidence references.
-5. `ComplianceRequirement` currently uses free-form strings for category, frequency, responsible party, and evidence requirements. Introduce typed contracts only when requirements and compatibility strategy are clear.
-6. The root Maven parent references a sibling checkout at `../core/framework/pom.xml`. Verify the published parent/BOM/Foundation artifacts and clean independent build before treating this repository as independently buildable.
+1. Legacy `Company` combines profile, legal registration, tenant/product configuration, security settings, employee count, and branding. `LegalEntity` and `CompanyProfile` now provide focused target models. The repository has no in-repository persistence adapters or usages beyond the legacy repository contract; external consumers and deployed schemas still require inventory before removal.
+2. `CompanySettings` is not a migration target as a whole: split tenant limits/isolation into Tenancy, product flags into product capabilities, authentication/session/password policy into Security, branding into Branding, and currency/language defaults into the relevant tenant or localization configuration owner.
+3. `domains` must not be copied into CompanyProfile: tenant routing/domain verification belongs to Tenancy or platform ingress. `employeeCount` is derived from Workforce and should not be persisted as corporate profile state. Branding assets belong to a Branding/Asset capability.
+4. `Role` contains permission management. Permission definitions and authorization decisions belong to Numou Security; corporate governance offices are distinct from security roles.
+5. `Department` should be evaluated as an organizational unit, not an employee/HR aggregate.
+6. `AuditLogEntry` carries tenant and actor/session/network details and attempts to model shared platform audit. Reuse the canonical audit capability; corporate should publish domain events and retain business evidence references.
+7. `ComplianceRequirement` currently uses free-form strings for category, frequency, responsible party, and evidence requirements. Introduce typed contracts only when requirements and compatibility strategy are clear.
+8. The root Maven parent references a sibling checkout at `../core/framework/pom.xml`. Verify the published parent/BOM/Foundation artifacts and clean independent build before treating this repository as independently buildable.
 
 ## Sequencing
 - M0: ownership matrix, architecture guide, repository catalog, parent/build baseline.
-- M1: establish LegalEntity as a focused aggregate associated with PartyId; next, inventory Company consumers and extract product/tenant configuration and security leakage additively.
+- M1: establish LegalEntity as a focused aggregate associated with PartyId.
+- M1.5: add CompanyProfile and deprecate the mixed Company API; complete external consumer/schema migration before removal.
 - M2: organization hierarchy, branch and organizational-unit relationships.
 - M3: ownership and corporate governance.
 - M4: compliance applicability, evidence references, assessment lifecycle, and adapters.
