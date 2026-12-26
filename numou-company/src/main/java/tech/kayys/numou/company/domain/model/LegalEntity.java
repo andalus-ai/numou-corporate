@@ -89,8 +89,10 @@ public final class LegalEntity extends AbstractAggregateRoot<LegalEntityId> {
         if (status != LegalEntityStatus.REGISTERED) {
             throw new IllegalStateException("Only a registered legal entity can be suspended");
         }
-        this.suspensionReason = requireText(reason, "reason");
-        this.suspendedAt = Objects.requireNonNull(effectiveAt, "effectiveAt cannot be null");
+        String validatedReason = requireText(reason, "reason");
+        Instant validatedEffectiveAt = Objects.requireNonNull(effectiveAt, "effectiveAt cannot be null");
+        this.suspensionReason = validatedReason;
+        this.suspendedAt = validatedEffectiveAt;
         this.status = LegalEntityStatus.SUSPENDED;
         touch();
     }
@@ -109,8 +111,10 @@ public final class LegalEntity extends AbstractAggregateRoot<LegalEntityId> {
         if (status != LegalEntityStatus.REGISTERED && status != LegalEntityStatus.SUSPENDED) {
             throw new IllegalStateException("Only a registered or suspended legal entity can be dissolved");
         }
-        this.dissolutionReason = requireText(reason, "reason");
-        this.dissolvedAt = Objects.requireNonNull(effectiveAt, "effectiveAt cannot be null");
+        String validatedReason = requireText(reason, "reason");
+        Instant validatedEffectiveAt = Objects.requireNonNull(effectiveAt, "effectiveAt cannot be null");
+        this.dissolutionReason = validatedReason;
+        this.dissolvedAt = validatedEffectiveAt;
         this.status = LegalEntityStatus.DISSOLVED;
         touch();
     }
