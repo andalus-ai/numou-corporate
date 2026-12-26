@@ -11,7 +11,7 @@ import java.util.Objects;
 /**
  * Business-facing profile for an organization Party.
  *
- * <p>This aggregate owns descriptive and public contact information only.
+ * <p>This aggregate owns descriptive business-profile metadata only.
  * Legal registration belongs to LegalEntity; tenant/product configuration,
  * domains used for routing, branding assets, employee counts, and security
  * policy belong to their respective capabilities.
