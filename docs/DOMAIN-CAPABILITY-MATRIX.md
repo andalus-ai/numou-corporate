@@ -6,7 +6,7 @@ This matrix defines what belongs in `numou-corporate` and what must be reused fr
 
 | Capability | Owner | Corporate responsibility | Boundary / integration |
 |---|---|---|---|
-| Party/person identity | Numou Foundation / Identity | Reference a party as a shareholder, director, officer, representative, or contact | Reuse PartyId and identity contracts; no parallel person/contact registry |
+| Party/person/organization identity | Numou Ecosystem (`numou-ecosystem-domain`) | Reference a party as a shareholder, director, officer, representative, or contact | Reuse canonical Party/PartyId; application boundary verifies PartyKind; no parallel identity registry |
 | Legal entity | Corporate | Legal registration, legal name, jurisdiction, legal form, lifecycle, registration identifiers | A legal entity is not a tenant or login principal |
 | Company profile | Corporate | Corporate-facing profile and legal entity association | Keep tenant configuration and product settings elsewhere |
 | Organization structure | Corporate | Corporate hierarchy, organizational units, branches, parent/subsidiary relationships | Workforce may reference units; do not duplicate employee records |
@@ -30,9 +30,9 @@ The current repository is an early Maven multi-module project with:
 - `numou-compliance`: compliance requirement, regulation, audit-log entry, identifiers, and status/action/control value objects.
 - `bom`: a corporate BOM.
 
-## Initial findings requiring follow-up
+## M1 implementation status\n\n- Added `LegalEntity` as a separate aggregate associated with canonical `PartyId`.\n- Added `LegalEntityId`, `LegalEntityStatus`, jurisdiction-scoped `RegistrationIdentifier`, and `LegalEntityRegistered` domain event.\n- Added lifecycle invariant tests for registration prerequisites, jurisdiction matching, suspension/reinstatement, dissolution, and terminal-state behavior.\n- Added a direct `numou-ecosystem-domain` dependency to reuse PartyId.\n- Kept legacy `Company` unchanged for compatibility; its mixed configuration fields remain a migration concern.\n\n## Initial findings requiring follow-up
 
-1. `Company` currently combines legal/corporate profile data with tenant/product configuration, security settings, employee count, and branding. Separate these responsibilities incrementally; do not perform a blind rewrite.
+1. `Company` remains a compatibility-era aggregate and currently combines legal/corporate profile data with tenant/product configuration, security settings, employee count, and branding. `LegalEntity` is now the focused legal-registration aggregate. Inventory consumers and persistence mappings before migrating or deprecating Company fields.
 2. `Role` contains permission management. Permission definitions and authorization decisions belong to Numou Security; corporate governance offices are distinct from security roles.
 3. `Department` should be evaluated as an organizational unit, not an employee/HR aggregate.
 4. `AuditLogEntry` carries tenant and actor/session/network details and attempts to model shared platform audit. Reuse the canonical audit capability; corporate should publish domain events and retain business evidence references.
@@ -41,7 +41,7 @@ The current repository is an early Maven multi-module project with:
 
 ## Sequencing
 - M0: ownership matrix, architecture guide, repository catalog, parent/build baseline.
-- M1: clarify Company vs LegalEntity and remove configuration/security leakage through additive contracts and migration notes.
+- M1: establish LegalEntity as a focused aggregate associated with PartyId; next, inventory Company consumers and extract product/tenant configuration and security leakage additively.
 - M2: organization hierarchy, branch and organizational-unit relationships.
 - M3: ownership and corporate governance.
 - M4: compliance applicability, evidence references, assessment lifecycle, and adapters.
