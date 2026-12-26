@@ -9,8 +9,10 @@ import java.util.List;
 import java.util.concurrent.CompletionStage;
 
 /**
- * Repository for Company aggregates.
+ * @deprecated Legacy persistence port for the mixed-responsibility Company aggregate.
+ * Prefer purpose-specific ports after consumer and adapter migration is complete.
  */
+@Deprecated(since = "0.2.0", forRemoval = false)
 public interface CompanyRepository extends Repository<Company, CompanyId> {
 
     /**
