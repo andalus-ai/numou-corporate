@@ -66,6 +66,32 @@ class LegalEntityTest {
     }
 
     @Test
+    void rejectedRegistrationIdentifierDoesNotMutateAggregate() {
+        LegalEntity entity = draft();
+
+        assertThatThrownBy(() -> entity.recordRegistrationIdentifier(
+                new RegistrationIdentifier("REG", "ABC-1", "SG")))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        assertThat(entity.getRegistrationIdentifier()).isNull();
+        entity.recordRegistrationIdentifier(new RegistrationIdentifier("NIB", "1234567890123", "ID"));
+        entity.register(Instant.parse("2026-01-01T00:00:00Z"));
+        assertThat(entity.getStatus()).isEqualTo(LegalEntityStatus.REGISTERED);
+    }
+
+    @Test
+    void rejectedLifecycleInputDoesNotPartiallyChangeState() {
+        LegalEntity entity = draft();
+        entity.recordRegistrationIdentifier(new RegistrationIdentifier("NIB", "1234567890123", "ID"));
+        entity.register(Instant.parse("2026-01-01T00:00:00Z"));
+
+        assertThatThrownBy(() -> entity.suspend("  ", Instant.parse("2026-02-01T00:00:00Z")))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(entity.getStatus()).isEqualTo(LegalEntityStatus.REGISTERED);
+        assertThat(entity.getSuspensionReason()).isNull();
+    }
+
+    @Test
     void enforcesLifecycleAndPreventsChangesAfterDissolution() {
         LegalEntity entity = draft();
         entity.recordRegistrationIdentifier(new RegistrationIdentifier("NIB", "1234567890123", "ID"));
