@@ -62,11 +62,12 @@ public final class LegalEntity extends AbstractAggregateRoot<LegalEntityId> {
 
     public void recordRegistrationIdentifier(RegistrationIdentifier identifier) {
         requireNotDissolved();
-        this.registrationIdentifier = Objects.requireNonNull(identifier, "identifier cannot be null");
-        if (!jurisdictionCode.equals(identifier.issuingJurisdiction())) {
+        RegistrationIdentifier candidate = Objects.requireNonNull(identifier, "identifier cannot be null");
+        if (!jurisdictionCode.equals(candidate.issuingJurisdiction())) {
             throw new IllegalArgumentException(
                     "Registration identifier jurisdiction must match the legal entity jurisdiction");
         }
+        this.registrationIdentifier = candidate;
         touch();
     }
 
