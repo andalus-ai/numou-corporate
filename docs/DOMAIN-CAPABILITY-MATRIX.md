@@ -1,0 +1,48 @@
+# Corporate domain capability matrix
+
+Status: initial ownership baseline, 2026-12-26.
+
+This matrix defines what belongs in `numou-corporate` and what must be reused from other Numou repositories. It is an ownership guide, not a mandate to create every listed module immediately.
+
+| Capability | Owner | Corporate responsibility | Boundary / integration |
+|---|---|---|---|
+| Party/person identity | Numou Foundation / Identity | Reference a party as a shareholder, director, officer, representative, or contact | Reuse PartyId and identity contracts; no parallel person/contact registry |
+| Legal entity | Corporate | Legal registration, legal name, jurisdiction, legal form, lifecycle, registration identifiers | A legal entity is not a tenant or login principal |
+| Company profile | Corporate | Corporate-facing profile and legal entity association | Keep tenant configuration and product settings elsewhere |
+| Organization structure | Corporate | Corporate hierarchy, organizational units, branches, parent/subsidiary relationships | Workforce may reference units; do not duplicate employee records |
+| Departments | Corporate / Workforce boundary | Model stable organizational units when they represent structure | Workforce owns employee assignment and HR lifecycle |
+| Positions and job roles | Workforce | Employment positions, job catalog, employee assignments | Corporate may reference accountable offices/titles for governance |
+| Ownership | Corporate | Shareholders, share classes, holdings, beneficial ownership, ownership changes | Use PartyId for owners; financial valuation/accounting belongs to Finance |
+| Governance | Corporate | Directors, officers, committees, mandates, resolutions, meeting decisions | Identity references office holders; authorization remains Security |
+| Corporate compliance | Corporate | Corporate obligations, applicability, assessments, evidence references, remediation tracking | Regulatory content may be jurisdiction-specific; do not claim to be a universal compliance engine |
+| Audit trail | Shared Numou audit/platform capability | Emit auditable corporate domain events and references | Reuse shared audit infrastructure; immutable audit evidence is not a mutable aggregate log |
+| Authentication / authorization | Security | No ownership | Never own users, credentials, roles, permissions, or access decisions |
+| Tenant lifecycle/context | Tenancy | No ownership | TenantId is context supplied by platform/application boundary |
+| Accounting / tax ledger / billing | Finance | Store legal/tax identifiers and references only | Finance owns calculations, postings, balances, invoices, and filings where supported |
+| Employment / payroll | Workforce / Finance | Corporate may identify governance office holders | Workforce owns employment; Finance owns payroll accounting |
+| Documents / evidence files | Document | Store document references and metadata contracts only | Corporate owns the business relationship to evidence, not file storage |
+| Workflow / approvals | Gamelan / workflow capability | Publish commands/events and approval requirements | Do not embed a workflow engine in aggregates |
+
+## Existing repository inventory
+
+The current repository is an early Maven multi-module project with:
+- `numou-company`: company identifiers, Company, Department, Role, repository contract, Address, CompanyStatus.
+- `numou-compliance`: compliance requirement, regulation, audit-log entry, identifiers, and status/action/control value objects.
+- `bom`: a corporate BOM.
+
+## Initial findings requiring follow-up
+
+1. `Company` currently combines legal/corporate profile data with tenant/product configuration, security settings, employee count, and branding. Separate these responsibilities incrementally; do not perform a blind rewrite.
+2. `Role` contains permission management. Permission definitions and authorization decisions belong to Numou Security; corporate governance offices are distinct from security roles.
+3. `Department` should be evaluated as an organizational unit, not an employee/HR aggregate.
+4. `AuditLogEntry` carries tenant and actor/session/network details and attempts to model shared platform audit. Reuse the canonical audit capability; corporate should publish domain events and retain business evidence references.
+5. `ComplianceRequirement` currently uses free-form strings for category, frequency, responsible party, and evidence requirements. Introduce typed contracts only when requirements and compatibility strategy are clear.
+6. The root Maven parent references a sibling checkout at `../core/framework/pom.xml`. Verify the published parent/BOM/Foundation artifacts and clean independent build before treating this repository as independently buildable.
+
+## Sequencing
+- M0: ownership matrix, architecture guide, repository catalog, parent/build baseline.
+- M1: clarify Company vs LegalEntity and remove configuration/security leakage through additive contracts and migration notes.
+- M2: organization hierarchy, branch and organizational-unit relationships.
+- M3: ownership and corporate governance.
+- M4: compliance applicability, evidence references, assessment lifecycle, and adapters.
+- M5: persistence/application/API adapters, contract tests, and independent build verification.
