@@ -25,7 +25,7 @@ Reuse canonical Numou contracts and reference their identifiers. In particular, 
 
 ## Repository layout
 
-- `numou-company` — legal-entity and company-profile domain. `LegalEntity` owns legal registration; `CompanyProfile` owns business-facing descriptive/contact data. Legacy `Company` and `CompanyRepository` remain deprecated compatibility contracts pending consumer and persistence migration.
+- `numou-company` — legal-entity and company-profile domain. `LegalEntity` owns legal registration; `CompanyProfile` owns business-facing descriptive profile metadata. Legacy `Company` and `CompanyRepository` remain deprecated compatibility contracts pending consumer and persistence migration.
 - `numou-compliance` — initial corporate compliance domain baseline.
 - `bom` — dependency alignment for corporate artifacts.
 - `docs/DOMAIN-CAPABILITY-MATRIX.md` — capability ownership and migration sequence.
