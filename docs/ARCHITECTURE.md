@@ -18,7 +18,7 @@ Do not equate:
 - corporate office with a security role;
 - shareholder with employee.
 
-Use the canonical `Party` and `PartyId` from `numou-ecosystem-domain` as the cross-domain identity. A `LegalEntity` is a corporate legal-registration aggregate associated with an organization Party; it is not a second Party registry. `LegalEntityId` identifies the corporate legal record and is deliberately distinct from both `PartyId` and `TenantId`. The application boundary must verify that the referenced Party exists and has `PartyKind.ORGANIZATION`; the aggregate must not duplicate that identity lookup. `OrganizationUnitId` remains a future corporate concept and should be introduced only with documented hierarchy semantics.
+Use the canonical `Party` and `PartyId` from `numou-ecosystem-domain` as the cross-domain identity. A `LegalEntity` is a corporate legal-registration aggregate associated with an organization Party; it is not a second Party registry. `LegalEntityId` identifies the corporate legal record and is deliberately distinct from both `PartyId` and `TenantId`. The application boundary must verify that the referenced Party exists and has `PartyKind.ORGANIZATION`; the aggregate must not duplicate that identity lookup. `OrganizationUnitId` identifies a structural node, while `OrganizationUnitType` distinguishes headquarters, branch, division, and department. A subsidiary is represented by a distinct `LegalEntity` with its own Party/legal registration, not by a branch node.
 
 #### Implemented legal-entity baseline (M1)
 
@@ -32,7 +32,7 @@ The company domain module depends on `numou-ecosystem-domain` solely to referenc
 
 ## Organization structure
 
-Model corporate structure independently from workforce assignments. Organizational units and branches represent structure and reporting relationships. Employees, employment contracts, job catalog, and assignments remain Workforce capabilities. A branch is not automatically a separate legal entity.
+Model corporate structure independently from workforce assignments. `OrganizationUnit` is the canonical hierarchy node, associated with the organization's canonical PartyId and optionally a LegalEntityId. Its type distinguishes headquarters, branch, division, and department. Parent links are one-way references; do not persist duplicate child lists. `OrganizationHierarchy` validates a proposed parent against a parent-to-root ancestry snapshot, rejecting self-links, cycles, malformed paths, and cross-Party hierarchies. The application layer must load that ancestry consistently and perform the reparent operation transactionally with concurrency protection; the pure domain policy cannot prevent a stale-snapshot race on its own.\n\nA subsidiary is a separate `LegalEntity`, not an `OrganizationUnitType`. A unit's optional LegalEntityId associates an operating unit with the legal entity under which it operates. Workforce owns employee assignments, manager relationships, cost-centre allocation where tied to employment/finance processes, and job roles. The legacy `Department` aggregate is deprecated and retained for migration compatibility; do not extend it for new functionality.
 
 ### Ownership and governance
 
@@ -71,7 +71,7 @@ Actor identity should reference canonical identity/party contracts. Authorizatio
 
 ## Domain event guidance
 
-Publish business facts such as legal-entity registered, legal name changed, organization unit established, ownership changed, director appointed, resolution adopted, and compliance assessment completed. Events should have stable names, schema versions, occurrence time, aggregate identity, and correlation/causation metadata supplied by shared messaging contracts. Do not publish sensitive document contents or unnecessary personal data.
+Publish business facts such as legal-entity registered, legal name changed, organization unit established, organization unit reparented, ownership changed, director appointed, resolution adopted, and compliance assessment completed. Events should have stable names, schema versions, occurrence time, aggregate identity, and correlation/causation metadata supplied by shared messaging contracts. Do not publish sensitive document contents or unnecessary personal data.
 
 ## Migration principles
 
