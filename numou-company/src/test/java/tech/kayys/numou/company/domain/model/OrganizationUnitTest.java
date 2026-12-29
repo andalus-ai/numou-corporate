@@ -22,7 +22,7 @@ class OrganizationUnitTest {
     }
 
     private OrganizationUnitReference ref(OrganizationUnit unit) {
-        return new OrganizationUnitReference(unit.getId(), unit.getOrganizationPartyId());
+        return new OrganizationUnitReference(unit.getId(), unit.getParentUnitId(), unit.getOrganizationPartyId());
     }
 
     @Test
@@ -70,8 +70,16 @@ class OrganizationUnitTest {
                 .isInstanceOf(IllegalArgumentException.class);
 
         OrganizationUnitReference unrelated = new OrganizationUnitReference(
-                OrganizationUnitId.generate(), organization);
+                OrganizationUnitId.generate(), null, organization);
         assertThatThrownBy(() -> unit.reparent(unrelated, List.of(foreign)))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        OrganizationUnitReference disconnectedParent = new OrganizationUnitReference(
+                OrganizationUnitId.generate(), null, organization);
+        OrganizationUnitReference disconnectedRoot = new OrganizationUnitReference(
+                OrganizationUnitId.generate(), null, organization);
+        assertThatThrownBy(() -> unit.reparent(
+                disconnectedParent, List.of(disconnectedParent, disconnectedRoot)))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -79,7 +87,7 @@ class OrganizationUnitTest {
     void rejectsRepeatedAncestorAndAllowsDetachingToRoot() {
         OrganizationUnit unit = unit(OrganizationUnitType.DEPARTMENT);
         OrganizationUnitReference parent = new OrganizationUnitReference(
-                OrganizationUnitId.generate(), organization);
+                OrganizationUnitId.generate(), null, organization);
 
         assertThatThrownBy(() -> unit.reparent(parent, List.of(parent, parent)))
                 .isInstanceOf(IllegalArgumentException.class);
