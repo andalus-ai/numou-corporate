@@ -6,11 +6,12 @@ import tech.kayys.numou.ecosystem.domain.party.PartyId;
 import java.util.Objects;
 
 /**
- * Minimal hierarchy snapshot supplied by the application boundary.
+ * Immutable hierarchy snapshot supplied by the application boundary.
  * It deliberately carries no mutable aggregate or persistence reference.
  */
 public record OrganizationUnitReference(
         OrganizationUnitId id,
+        OrganizationUnitId parentUnitId,
         PartyId organizationPartyId) {
 
     public OrganizationUnitReference {
