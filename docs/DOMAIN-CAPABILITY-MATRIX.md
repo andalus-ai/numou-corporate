@@ -39,7 +39,17 @@ The current repository is an early Maven multi-module project with:
 - Added `CompanyProfile` / `CompanyProfileId` for descriptive business profile data, referencing canonical PartyId and optional LegalEntityId.
 - Deprecated legacy `Company`, `CompanySettings`, and `CompanyRepository` without removing APIs. Their consumer and persistence migration remains outstanding.
 
-## M2 organization structure implementation status\n\n- Added `OrganizationUnit` and `OrganizationUnitId` as the canonical corporate structure node.\n- Added `OrganizationUnitType` for headquarters, branch, division, and department. Subsidiaries remain separate `LegalEntity` aggregates.\n- Added `OrganizationHierarchy` pure policy and `OrganizationUnitReference` ancestry snapshots to validate parent-to-root paths, prevent self/cyclic links, and reject cross-Party parentage.\n- Parent is stored once on the child; no mutable child-id collection is duplicated.\n- Added hierarchy and lifecycle invariant tests.\n- Deprecated legacy `Department`, `DepartmentId`, and standalone `BranchId` without deleting compatibility APIs.\n- Reparenting requires the application boundary to load a consistent ancestry snapshot and execute with transaction/concurrency protection; stale-snapshot races are not solved by the pure domain policy.\n\n## Initial findings requiring follow-up
+## M2 organization structure implementation status
+
+- Added `OrganizationUnit` and `OrganizationUnitId` as the canonical corporate structure node.
+- Added `OrganizationUnitType` for headquarters, branch, division, and department. Subsidiaries remain separate `LegalEntity` aggregates.
+- Added `OrganizationHierarchy` pure policy and `OrganizationUnitReference` ancestry snapshots to validate parent-to-root paths, prevent self/cyclic links, and reject cross-Party parentage.
+- Parent is stored once on the child; no mutable child-id collection is duplicated.
+- Added hierarchy and lifecycle invariant tests.
+- Deprecated legacy `Department`, `DepartmentId`, and standalone `BranchId` without deleting compatibility APIs.
+- Reparenting requires the application boundary to load a consistent ancestry snapshot and execute with transaction/concurrency protection; stale-snapshot races are not solved by the pure domain policy.
+
+## Initial findings requiring follow-up
 
 1. Legacy `Company` combines profile, legal registration, tenant/product configuration, security settings, employee count, and branding. `LegalEntity` and `CompanyProfile` now provide focused target models. The repository has no in-repository persistence adapters or usages beyond the legacy repository contract; external consumers and deployed schemas still require inventory before removal.
 2. `CompanySettings` is not a migration target as a whole: split tenant limits/isolation into Tenancy, product flags into product capabilities, authentication/session/password policy into Security, branding into Branding, and currency/language defaults into the relevant tenant or localization configuration owner.
