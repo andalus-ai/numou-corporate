@@ -6,9 +6,8 @@ import java.util.Objects;
 import java.io.Serializable;
 import java.util.UUID;
 
-/**
- * Branch identifier.
- */
+/** @deprecated Branches are {@code OrganizationUnitType.BRANCH} nodes identified by OrganizationUnitId. */
+@Deprecated(since = "0.2.0", forRemoval = false)
 public record BranchId(UUID value) implements DomainId<UUID>, Serializable {
 
     public BranchId {
