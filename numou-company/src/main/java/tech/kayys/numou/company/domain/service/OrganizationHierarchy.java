@@ -43,8 +43,9 @@ public final class OrganizationHierarchy {
         }
 
         Set<OrganizationUnitId> visited = new HashSet<>();
-        for (OrganizationUnitReference ancestor : parentToRootPath) {
-            Objects.requireNonNull(ancestor, "ancestor path cannot contain null");
+        for (int index = 0; index < parentToRootPath.size(); index++) {
+            OrganizationUnitReference ancestor = Objects.requireNonNull(
+                    parentToRootPath.get(index), "ancestor path cannot contain null");
             if (!visited.add(ancestor.id())) {
                 throw new IllegalArgumentException("Ancestor path contains a cycle");
             }
@@ -53,6 +54,14 @@ public final class OrganizationHierarchy {
             }
             if (!organizationPartyId.equals(ancestor.organizationPartyId())) {
                 throw new IllegalArgumentException("Parent hierarchy must belong to the same organization Party");
+            }
+            if (index + 1 < parentToRootPath.size()) {
+                OrganizationUnitId expectedParent = parentToRootPath.get(index + 1).id();
+                if (!expectedParent.equals(ancestor.parentUnitId())) {
+                    throw new IllegalArgumentException("Ancestor path does not follow the persisted parent links");
+                }
+            } else if (ancestor.parentUnitId() != null) {
+                throw new IllegalArgumentException("Ancestor path must terminate at a root unit");
             }
         }
     }
