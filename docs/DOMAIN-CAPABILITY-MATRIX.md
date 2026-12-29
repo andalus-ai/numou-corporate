@@ -9,8 +9,8 @@ This matrix defines what belongs in `numou-corporate` and what must be reused fr
 | Party/person/organization identity | Numou Ecosystem (`numou-ecosystem-domain`) | Reference a party as a shareholder, director, officer, representative, or contact | Reuse canonical Party/PartyId; application boundary verifies PartyKind; no parallel identity registry |
 | Legal entity | Corporate | Legal registration, legal name, jurisdiction, legal form, lifecycle, registration identifiers | A legal entity is not a tenant or login principal |
 | Company profile | Corporate | Corporate-facing profile and legal entity association | Keep tenant configuration and product settings elsewhere |
-| Organization structure | Corporate | Corporate hierarchy, organizational units, branches, parent/subsidiary relationships | Workforce may reference units; do not duplicate employee records |
-| Departments | Corporate / Workforce boundary | Model stable organizational units when they represent structure | Workforce owns employee assignment and HR lifecycle |
+| Organization structure | Corporate | `OrganizationUnit` hierarchy; headquarters, branches, divisions, departments; legal-entity association | Subsidiaries are separate `LegalEntity` records; Workforce references units but owns employee assignments |
+| Departments | Corporate / Workforce boundary | Structural departments are `OrganizationUnitType.DEPARTMENT` nodes | Workforce owns employee assignment, managers, and HR lifecycle |
 | Positions and job roles | Workforce | Employment positions, job catalog, employee assignments | Corporate may reference accountable offices/titles for governance |
 | Ownership | Corporate | Shareholders, share classes, holdings, beneficial ownership, ownership changes | Use PartyId for owners; financial valuation/accounting belongs to Finance |
 | Governance | Corporate | Directors, officers, committees, mandates, resolutions, meeting decisions | Identity references office holders; authorization remains Security |
@@ -26,7 +26,7 @@ This matrix defines what belongs in `numou-corporate` and what must be reused fr
 ## Existing repository inventory
 
 The current repository is an early Maven multi-module project with:
-- `numou-company`: company identifiers, Company, Department, Role, repository contract, Address, CompanyStatus.
+- `numou-company`: legal entities, company profiles, organization units, plus deprecated Company/Department/Role compatibility models.
 - `numou-compliance`: compliance requirement, regulation, audit-log entry, identifiers, and status/action/control value objects.
 - `bom`: a corporate BOM.
 
@@ -39,13 +39,13 @@ The current repository is an early Maven multi-module project with:
 - Added `CompanyProfile` / `CompanyProfileId` for descriptive business profile data, referencing canonical PartyId and optional LegalEntityId.
 - Deprecated legacy `Company`, `CompanySettings`, and `CompanyRepository` without removing APIs. Their consumer and persistence migration remains outstanding.
 
-## Initial findings requiring follow-up
+## M2 organization structure implementation status\n\n- Added `OrganizationUnit` and `OrganizationUnitId` as the canonical corporate structure node.\n- Added `OrganizationUnitType` for headquarters, branch, division, and department. Subsidiaries remain separate `LegalEntity` aggregates.\n- Added `OrganizationHierarchy` pure policy and `OrganizationUnitReference` ancestry snapshots to validate parent-to-root paths, prevent self/cyclic links, and reject cross-Party parentage.\n- Parent is stored once on the child; no mutable child-id collection is duplicated.\n- Added hierarchy and lifecycle invariant tests.\n- Deprecated legacy `Department`, `DepartmentId`, and standalone `BranchId` without deleting compatibility APIs.\n- Reparenting requires the application boundary to load a consistent ancestry snapshot and execute with transaction/concurrency protection; stale-snapshot races are not solved by the pure domain policy.\n\n## Initial findings requiring follow-up
 
 1. Legacy `Company` combines profile, legal registration, tenant/product configuration, security settings, employee count, and branding. `LegalEntity` and `CompanyProfile` now provide focused target models. The repository has no in-repository persistence adapters or usages beyond the legacy repository contract; external consumers and deployed schemas still require inventory before removal.
 2. `CompanySettings` is not a migration target as a whole: split tenant limits/isolation into Tenancy, product flags into product capabilities, authentication/session/password policy into Security, branding into Branding, and currency/language defaults into the relevant tenant or localization configuration owner.
 3. `domains` must not be copied into CompanyProfile: tenant routing/domain verification belongs to Tenancy or platform ingress. `employeeCount` is derived from Workforce and should not be persisted as corporate profile state. Branding assets belong to a Branding/Asset capability.
 4. `Role` contains permission management. Permission definitions and authorization decisions belong to Numou Security; corporate governance offices are distinct from security roles.
-5. `Department` should be evaluated as an organizational unit, not an employee/HR aggregate.
+5. Legacy `Department` is deprecated in favor of `OrganizationUnit`; manager assignment, cost-centre allocation, and employee lifecycle must be integrated through Workforce/Finance contracts rather than copied into the corporate aggregate.
 6. `AuditLogEntry` carries tenant and actor/session/network details and attempts to model shared platform audit. Reuse the canonical audit capability; corporate should publish domain events and retain business evidence references.
 7. `ComplianceRequirement` currently uses free-form strings for category, frequency, responsible party, and evidence requirements. Introduce typed contracts only when requirements and compatibility strategy are clear.
 8. The root Maven parent references a sibling checkout at `../core/framework/pom.xml`. Verify the published parent/BOM/Foundation artifacts and clean independent build before treating this repository as independently buildable.
@@ -54,7 +54,7 @@ The current repository is an early Maven multi-module project with:
 - M0: ownership matrix, architecture guide, repository catalog, parent/build baseline.
 - M1: establish LegalEntity as a focused aggregate associated with PartyId.
 - M1.5: add CompanyProfile and deprecate the mixed Company API; complete external consumer/schema migration before removal.
-- M2: organization hierarchy, branch and organizational-unit relationships.
+- M2: introduce `OrganizationUnit` hierarchy and deprecate legacy Department/Branch identifiers; complete external consumer and persistence migration before removal.
 - M3: ownership and corporate governance.
 - M4: compliance applicability, evidence references, assessment lifecycle, and adapters.
 - M5: persistence/application/API adapters, contract tests, and independent build verification.
