@@ -10,9 +10,11 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Department aggregate root.
- * Represents an organizational department within a company.
+ * @deprecated Compatibility aggregate with one-sided hierarchy and Workforce-owned
+ * manager/cost-centre concerns. Use {@link OrganizationUnit} for corporate structure;
+ * migrate consumers before removing this type.
  */
+@Deprecated(since = "0.2.0", forRemoval = false)
 public final class Department extends AbstractAggregateRoot<DepartmentId> {
     
     private static final long serialVersionUID = 1L;
