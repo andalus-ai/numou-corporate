@@ -3,15 +3,17 @@ package tech.kayys.numou.company.domain.valueobject;
 import tech.kayys.numou.company.domain.identifier.ShareClassId;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.Objects;
 
-/** Immutable legal share-class definition and its maximum authorized quantity. */
+/** Immutable legal share-class definition, authorized quantity, and voting weight. */
 public record ShareClass(
         ShareClassId id,
         String code,
         String name,
-        ShareQuantity authorizedShares
+        ShareQuantity authorizedShares,
+        VotingWeight votingWeight
 ) implements Serializable {
 
     public ShareClass {
@@ -19,6 +21,12 @@ public record ShareClass(
         code = normalizeCode(code);
         name = requireText(name, "name");
         Objects.requireNonNull(authorizedShares, "authorizedShares cannot be null");
+        Objects.requireNonNull(votingWeight, "votingWeight cannot be null");
+    }
+
+    /** Compatibility constructor: existing classes retain one vote per share. */
+    public ShareClass(ShareClassId id, String code, String name, ShareQuantity authorizedShares) {
+        this(id, code, name, authorizedShares, VotingWeight.of(BigDecimal.ONE));
     }
 
     private static String normalizeCode(String value) {
