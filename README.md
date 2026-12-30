@@ -8,7 +8,7 @@ Numou Corporate is a bounded capability in the Numou ecosystem. It complements (
 
 - Legal entity and company profile
 - Corporate hierarchy, branches, and organizational units
-- Ownership and beneficial ownership relationships
+- Direct ownership, legal-entity relationships, and a foundation for beneficial-ownership analysis
 - Directors, officers, committees, mandates, and resolutions
 - Corporate compliance obligations, assessments, and evidence references
 
@@ -25,7 +25,7 @@ Reuse canonical Numou contracts and reference their identifiers. In particular, 
 
 ## Repository layout
 
-- `numou-company` — legal-entity and company-profile domain. `LegalEntity` owns legal registration; `CompanyProfile` owns business-facing descriptive profile metadata. Legacy `Company` and `CompanyRepository` remain deprecated compatibility contracts pending consumer and persistence migration.
+- `numou-company` — legal-entity, company-profile, organization-unit, and direct ownership domain. `OwnershipRegister` owns legal share classes, direct shareholder positions, and effective-dated issue/transfer/cancellation history; `OwnershipAnalysisService` calculates per-class ownership percentages and weighted voting control at an explicit as-of timestamp. `LegalEntityRelationship` and `LegalEntityRelationshipGraph` model effective-dated parent-subsidiary assertions separately from shareholding and organizational units, validate acyclic snapshots, and resolve all legal ancestors. Beneficial ownership is not inferred by this relationship graph. Legacy `Company` and `CompanyRepository` remain deprecated compatibility contracts pending consumer and persistence migration.
 - `numou-compliance` — initial corporate compliance domain baseline.
 - `bom` — dependency alignment for corporate artifacts.
 - `docs/DOMAIN-CAPABILITY-MATRIX.md` — capability ownership and migration sequence.

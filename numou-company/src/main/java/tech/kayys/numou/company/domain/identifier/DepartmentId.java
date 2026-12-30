@@ -6,9 +6,8 @@ import java.util.Objects;
 import java.io.Serializable;
 import java.util.UUID;
 
-/**
- * Department identifier.
- */
+/** @deprecated Use {@link OrganizationUnitId} for new corporate structure. */
+@Deprecated(since = "0.2.0", forRemoval = false)
 public record DepartmentId(UUID value) implements DomainId<UUID>, Serializable {
 
     public DepartmentId {

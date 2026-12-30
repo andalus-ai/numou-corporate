@@ -18,7 +18,7 @@ Do not equate:
 - corporate office with a security role;
 - shareholder with employee.
 
-Use the canonical `Party` and `PartyId` from `numou-ecosystem-domain` as the cross-domain identity. A `LegalEntity` is a corporate legal-registration aggregate associated with an organization Party; it is not a second Party registry. `LegalEntityId` identifies the corporate legal record and is deliberately distinct from both `PartyId` and `TenantId`. The application boundary must verify that the referenced Party exists and has `PartyKind.ORGANIZATION`; the aggregate must not duplicate that identity lookup. `OrganizationUnitId` remains a future corporate concept and should be introduced only with documented hierarchy semantics.
+Use the canonical `Party` and `PartyId` from `numou-ecosystem-domain` as the cross-domain identity. A `LegalEntity` is a corporate legal-registration aggregate associated with an organization Party; it is not a second Party registry. `LegalEntityId` identifies the corporate legal record and is deliberately distinct from both `PartyId` and `TenantId`. The application boundary must verify that the referenced Party exists and has `PartyKind.ORGANIZATION`; the aggregate must not duplicate that identity lookup. `OrganizationUnitId` identifies a structural node, while `OrganizationUnitType` distinguishes headquarters, branch, division, and department. A subsidiary is represented by a distinct `LegalEntity` with its own Party/legal registration, not by a branch node.
 
 #### Implemented legal-entity baseline (M1)
 
@@ -32,11 +32,29 @@ The company domain module depends on `numou-ecosystem-domain` solely to referenc
 
 ## Organization structure
 
-Model corporate structure independently from workforce assignments. Organizational units and branches represent structure and reporting relationships. Employees, employment contracts, job catalog, and assignments remain Workforce capabilities. A branch is not automatically a separate legal entity.
+Model corporate structure independently from workforce assignments. `OrganizationUnit` is the canonical hierarchy node, associated with the organization's canonical PartyId and optionally a LegalEntityId. Its type distinguishes headquarters, branch, division, and department. Parent links are one-way references; do not persist duplicate child lists. `OrganizationHierarchy` validates a proposed parent against a parent-to-root ancestry snapshot, rejecting self-links, cycles, malformed paths, and cross-Party hierarchies. The application layer must load that ancestry consistently and perform the reparent operation transactionally with concurrency protection; the pure domain policy cannot prevent a stale-snapshot race on its own.
+
+A subsidiary is a separate `LegalEntity`, not an `OrganizationUnitType`. A unit's optional LegalEntityId associates an operating unit with the legal entity under which it operates. The parent-subsidiary legal relationship itself is deferred to the ownership/governance model in M3; this M2 hierarchy does not claim to model it. Workforce owns employee assignments, manager relationships, cost-centre allocation where tied to employment/finance processes, and job roles. The legacy `Department` aggregate is deprecated and retained for migration compatibility; do not extend it for new functionality.
 
 ### Ownership and governance
 
-Ownership records should represent a party's holding in a legal entity, with effective dates and traceable changes. Governance records should represent offices, appointments, mandates, committees, resolutions, and decisions. Avoid storing percentages as floating-point values; define precision, share class, denominator, and effective period before implementing ownership calculations.
+The first ownership slice is an `OwnershipRegister` aggregate scoped to one `LegalEntityId`. It owns immutable share-class definitions, current direct shareholder positions, and an append-only history of issue, transfer, and cancellation changes. Each shareholder is referenced by canonical `PartyId`; the application boundary verifies that the legal entity and shareholder Parties exist and are eligible under the applicable jurisdiction. The aggregate does not create Party records.
+
+`ShareQuantity` uses `BigDecimal` with a bounded precision (18 digits, at most 8 fractional digits); binary floating-point is prohibited. A share class declares its authorized quantity and issuance cannot exceed that ceiling. Transfers and cancellations cannot exceed the current holder's position. Changes are applied in non-decreasing effective-time order and retain both effective and recorded timestamps. This initial model deliberately rejects retroactive changes rather than silently rewriting the current cap table; corrections need an explicit, auditable correction workflow.
+
+Direct ownership analysis is a pure domain service over the append-only change history. It reconstructs positions at an explicit effective timestamp, calculates ownership percentage only within each share class, and calculates voting control using each class's explicit `VotingWeight` (votes per share). Legacy share-class construction defaults to one vote per share for source compatibility; non-voting classes use zero. No aggregate ownership percentage is produced across unlike share classes, and non-voting shares do not inflate the voting denominator. Percentages use decimal arithmetic at a documented scale and rounding mode.
+
+Direct ownership and voting analysis do not, by themselves, determine beneficial owners or indirect ownership. Do not infer beneficial ownership from direct share percentages alone. Finance owns valuation and accounting; `numou-syirkah` owns partnership agreements, partner economics, and capital-contribution lifecycles.
+
+#### Effective-dated legal-entity relationships (M3.2b foundation)
+
+`LegalEntityRelationship` records a typed relationship between two distinct `LegalEntityId` values. The initial supported relationship is `PARENT_SUBSIDIARY`; it is separate from `OrganizationUnit` hierarchy and from direct shareholding. Relationships have a half-open effective interval [effectiveFrom, effectiveUntil) and a recorded timestamp, allowing historical structure queries without overwriting earlier assertions.
+
+`LegalEntityRelationshipGraph` validates the effective graph at an explicit instant, rejects self-parenting, duplicate active edges, and cycles, and returns all reachable legal parents nearest-first. Multiple legal parents are preserved; the generic corporate core does not silently impose a single-parent rule. Application/persistence adapters must load a consistent relationship snapshot and serialize concurrent relationship changes to prevent write-skew cycles.
+
+This is a relationship-graph foundation, not a legal conclusion engine. It does not equate a parent-subsidiary assertion with a percentage of shares, voting rights, or beneficial ownership. Indirect ownership and beneficial-owner determinations require explicit shareholder-to-legal-entity identity mapping, complete effective-dated share/voting data, and jurisdiction-configurable rules with traceable evidence. No default beneficial-ownership threshold is embedded in the domain. Legal and regulatory interpretations remain policy inputs; missing or ambiguous data must produce an indeterminate result rather than an invented owner.
+
+Governance remains a separate capability: offices, director/officer appointments, mandates, committees, resolutions, meeting decisions, and evidence references. Governance office holders reference PartyId; employment and job positions remain Workforce concerns, and permissions remain Security concerns.
 
 ### Compliance
 
@@ -71,7 +89,7 @@ Actor identity should reference canonical identity/party contracts. Authorizatio
 
 ## Domain event guidance
 
-Publish business facts such as legal-entity registered, legal name changed, organization unit established, ownership changed, director appointed, resolution adopted, and compliance assessment completed. Events should have stable names, schema versions, occurrence time, aggregate identity, and correlation/causation metadata supplied by shared messaging contracts. Do not publish sensitive document contents or unnecessary personal data.
+Publish business facts such as legal-entity registered, legal name changed, organization unit established, organization unit reparented, ownership changed, director appointed, resolution adopted, and compliance assessment completed. Events should have stable names, schema versions, occurrence time, aggregate identity, and correlation/causation metadata supplied by shared messaging contracts. Do not publish sensitive document contents or unnecessary personal data.
 
 ## Migration principles
 
