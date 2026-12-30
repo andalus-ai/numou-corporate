@@ -3,8 +3,6 @@ package tech.kayys.numou.company.domain.service;
 import tech.kayys.numou.company.domain.identifier.ShareClassId;
 import tech.kayys.numou.company.domain.valueobject.OwnershipAnalysisResult;
 import tech.kayys.numou.company.domain.valueobject.OwnershipChange;
-import tech.kayys.numou.company.domain.valueobject.OwnershipChangeType;
-import tech.kayys.numou.company.domain.valueobject.OwnershipPosition;
 import tech.kayys.numou.company.domain.valueobject.ShareClass;
 import tech.kayys.numou.company.domain.valueobject.ShareClassOwnership;
 import tech.kayys.numou.company.domain.valueobject.ShareQuantity;
@@ -76,10 +74,11 @@ public final class OwnershipAnalysisService {
                 .comparing((ShareClassOwnership row) -> classes.get(row.shareClassId()).code())
                 .thenComparing(row -> row.shareholderPartyId().toString()));
 
+        BigDecimal calculatedTotalVotes = totalVotes;
         List<VotingControlPosition> voting = votesByParty.entrySet().stream()
                 .map(entry -> new VotingControlPosition(
-                        entry.getKey(), entry.getValue(), totalVotes,
-                        percentage(entry.getValue(), totalVotes)))
+                        entry.getKey(), entry.getValue(), calculatedTotalVotes,
+                        percentage(entry.getValue(), calculatedTotalVotes)))
                 .sorted(Comparator.comparing(row -> row.shareholderPartyId().toString()))
                 .toList();
 
