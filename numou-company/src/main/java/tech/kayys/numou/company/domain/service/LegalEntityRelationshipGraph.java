@@ -2,6 +2,7 @@ package tech.kayys.numou.company.domain.service;
 
 import tech.kayys.numou.company.domain.identifier.LegalEntityId;
 import tech.kayys.numou.company.domain.valueobject.LegalEntityRelationship;
+import tech.kayys.numou.company.domain.identifier.LegalEntityRelationshipId;
 
 import java.time.Instant;
 import java.util.ArrayDeque;
@@ -30,9 +31,13 @@ public final class LegalEntityRelationshipGraph {
 
         Map<LegalEntityId, List<LegalEntityId>> childrenByParent = new HashMap<>();
         Set<String> activeEdges = new HashSet<>();
+        Set<LegalEntityRelationshipId> relationshipIds = new HashSet<>();
         for (LegalEntityRelationship relationship : relationships) {
             LegalEntityRelationship candidate = Objects.requireNonNull(
                     relationship, "relationship cannot be null");
+            if (!relationshipIds.add(candidate.id())) {
+                throw new IllegalArgumentException("duplicate legal-entity relationship id");
+            }
             if (!candidate.isEffectiveAt(asOf)) continue;
 
             String edge = candidate.parentLegalEntityId() + "->" + candidate.subsidiaryLegalEntityId();
