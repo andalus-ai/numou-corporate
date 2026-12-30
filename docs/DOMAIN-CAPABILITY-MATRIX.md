@@ -12,7 +12,7 @@ This matrix defines what belongs in `numou-corporate` and what must be reused fr
 | Organization structure | Corporate | `OrganizationUnit` hierarchy; headquarters, branches, divisions, departments; legal-entity association | Subsidiaries are separate `LegalEntity` records; Workforce references units but owns employee assignments |
 | Departments | Corporate / Workforce boundary | Structural departments are `OrganizationUnitType.DEPARTMENT` nodes | Workforce owns employee assignment, managers, and HR lifecycle |
 | Positions and job roles | Workforce | Employment positions, job catalog, employee assignments | Corporate may reference accountable offices/titles for governance |
-| Ownership | Corporate | Direct legal share classes, authorized share quantities, shareholder positions, issue/transfer/cancellation history | Use PartyId for owners; indirect/beneficial ownership and control analysis are later capabilities; valuation/accounting belongs to Finance |
+| Ownership | Corporate | Direct legal share classes, authorized quantities, direct shareholder positions, effective-dated ownership percentages per class, and weighted voting control | Use PartyId; do not infer cross-class ownership or beneficial ownership; valuation/accounting belongs to Finance |
 | Governance | Corporate | Directors, officers, committees, mandates, resolutions, meeting decisions | Identity references office holders; authorization remains Security |
 | Corporate compliance | Corporate | Corporate obligations, applicability, assessments, evidence references, remediation tracking | Regulatory content may be jurisdiction-specific; do not claim to be a universal compliance engine |
 | Audit trail | Shared Numou audit/platform capability | Emit auditable corporate domain events and references | Reuse shared audit infrastructure; immutable audit evidence is not a mutable aggregate log |
@@ -57,7 +57,12 @@ The current repository is an early Maven multi-module project with:
 - Added `ShareQuantity` using bounded `BigDecimal` precision (18 digits, at most 8 fractional digits); no floating-point ownership quantities.
 - Added effective-time and recorded-time timestamps. Changes must be applied in non-decreasing effective-time order; retroactive correction/reconstruction is intentionally deferred.
 - Added `corporate.ownership.changed` domain events and invariant tests for issue, transfer, cancellation, precision, and authorization limits.
-- This is direct shareholding only. Ownership percentage, voting control, indirect/beneficial ownership, share valuation, and accounting are not yet implemented.
+- Added pure `OwnershipAnalysisService` to replay changes at an explicit effective timestamp and calculate direct shareholding by class.
+- Added `VotingWeight` per share class, including zero-vote classes; legacy share-class construction defaults to one vote per share.
+- Ownership percentages are class-specific; no cross-class aggregation is inferred. Voting control is separately calculated from weighted votes, excluding non-voting shares from the voting denominator.
+- Percentages use `BigDecimal`, scale 8, and `HALF_UP` rounding. Results expose the as-of timestamp and total voting units.
+- Added analysis tests for class-specific denominators, weighted voting, non-voting shares, historical as-of reconstruction, and invalid history.
+- This remains direct ownership only. Indirect/beneficial ownership and legal parent-subsidiary control are deferred; share valuation and accounting remain outside Corporate.
 - `numou-syirkah` remains the owner of partnership agreements, partner economics, and capital-contribution lifecycle; this register does not duplicate those capabilities.
 
 ## Initial findings requiring follow-up
@@ -77,7 +82,8 @@ The current repository is an early Maven multi-module project with:
 - M1.5: add CompanyProfile and deprecate the mixed Company API; complete external consumer/schema migration before removal.
 - M2: introduce `OrganizationUnit` hierarchy and deprecate legacy Department/Branch identifiers; complete external consumer and persistence migration before removal.
 - M3.1: direct legal share register, share classes, and effective-dated share changes.
-- M3.2: ownership percentage/control analysis, beneficial ownership and legal parent-subsidiary relationships.
+- M3.2a: direct ownership percentages, effective-date reconstruction, and weighted voting control.
+- M3.2b: indirect/beneficial ownership and legal parent-subsidiary control relationships.
 - M3.3: governance offices, appointments, mandates, committees, and resolutions.
 - M4: compliance applicability, evidence references, assessment lifecycle, and adapters.
 - M5: persistence/application/API adapters, contract tests, and independent build verification.
