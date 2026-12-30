@@ -12,7 +12,7 @@ This matrix defines what belongs in `numou-corporate` and what must be reused fr
 | Organization structure | Corporate | `OrganizationUnit` hierarchy; headquarters, branches, divisions, departments; legal-entity association | Subsidiaries are separate `LegalEntity` records; Workforce references units but owns employee assignments |
 | Departments | Corporate / Workforce boundary | Structural departments are `OrganizationUnitType.DEPARTMENT` nodes | Workforce owns employee assignment, managers, and HR lifecycle |
 | Positions and job roles | Workforce | Employment positions, job catalog, employee assignments | Corporate may reference accountable offices/titles for governance |
-| Ownership | Corporate | Shareholders, share classes, holdings, beneficial ownership, ownership changes | Use PartyId for owners; financial valuation/accounting belongs to Finance |
+| Ownership | Corporate | Direct legal share classes, authorized share quantities, shareholder positions, issue/transfer/cancellation history | Use PartyId for owners; indirect/beneficial ownership and control analysis are later capabilities; valuation/accounting belongs to Finance |
 | Governance | Corporate | Directors, officers, committees, mandates, resolutions, meeting decisions | Identity references office holders; authorization remains Security |
 | Corporate compliance | Corporate | Corporate obligations, applicability, assessments, evidence references, remediation tracking | Regulatory content may be jurisdiction-specific; do not claim to be a universal compliance engine |
 | Audit trail | Shared Numou audit/platform capability | Emit auditable corporate domain events and references | Reuse shared audit infrastructure; immutable audit evidence is not a mutable aggregate log |
@@ -49,6 +49,17 @@ The current repository is an early Maven multi-module project with:
 - Deprecated legacy `Department`, `DepartmentId`, and standalone `BranchId` without deleting compatibility APIs.
 - Reparenting requires the application boundary to load a consistent ancestry snapshot and execute with transaction/concurrency protection; stale-snapshot races are not solved by the pure domain policy.
 
+## M3.1 direct ownership implementation status
+
+- Added `OwnershipRegister`, scoped to one `LegalEntityId`, with share-class definitions, authorized share limits, current direct shareholder positions, and append-only change history.
+- Added canonical `PartyId` references for shareholders; no parallel shareholder identity model is introduced.
+- Added issue, transfer, and cancellation operations with insufficient-balance, authorized-quantity, and same-holder transfer guards.
+- Added `ShareQuantity` using bounded `BigDecimal` precision (18 digits, at most 8 fractional digits); no floating-point ownership quantities.
+- Added effective-time and recorded-time timestamps. Changes must be applied in non-decreasing effective-time order; retroactive correction/reconstruction is intentionally deferred.
+- Added `corporate.ownership.changed` domain events and invariant tests for issue, transfer, cancellation, precision, and authorization limits.
+- This is direct shareholding only. Ownership percentage, voting control, indirect/beneficial ownership, share valuation, and accounting are not yet implemented.
+- `numou-syirkah` remains the owner of partnership agreements, partner economics, and capital-contribution lifecycle; this register does not duplicate those capabilities.
+
 ## Initial findings requiring follow-up
 
 1. Legacy `Company` combines profile, legal registration, tenant/product configuration, security settings, employee count, and branding. `LegalEntity` and `CompanyProfile` now provide focused target models. The repository has no in-repository persistence adapters or usages beyond the legacy repository contract; external consumers and deployed schemas still require inventory before removal.
@@ -65,6 +76,8 @@ The current repository is an early Maven multi-module project with:
 - M1: establish LegalEntity as a focused aggregate associated with PartyId.
 - M1.5: add CompanyProfile and deprecate the mixed Company API; complete external consumer/schema migration before removal.
 - M2: introduce `OrganizationUnit` hierarchy and deprecate legacy Department/Branch identifiers; complete external consumer and persistence migration before removal.
-- M3: ownership and corporate governance.
+- M3.1: direct legal share register, share classes, and effective-dated share changes.
+- M3.2: ownership percentage/control analysis, beneficial ownership and legal parent-subsidiary relationships.
+- M3.3: governance offices, appointments, mandates, committees, and resolutions.
 - M4: compliance applicability, evidence references, assessment lifecycle, and adapters.
 - M5: persistence/application/API adapters, contract tests, and independent build verification.
