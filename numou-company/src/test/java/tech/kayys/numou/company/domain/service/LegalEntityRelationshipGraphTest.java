@@ -74,6 +74,23 @@ class LegalEntityRelationshipGraphTest {
     }
 
     @Test
+    void rejectsDuplicateRelationshipIdentifiers() {
+        LegalEntityRelationshipId duplicateId = LegalEntityRelationshipId.generate();
+        LegalEntityId firstParent = LegalEntityId.generate();
+        LegalEntityId secondParent = LegalEntityId.generate();
+        LegalEntityId child = LegalEntityId.generate();
+        List<LegalEntityRelationship> relationships = List.of(
+                LegalEntityRelationship.parentSubsidiary(
+                        duplicateId, firstParent, child, JANUARY, null, JANUARY),
+                LegalEntityRelationship.parentSubsidiary(
+                        duplicateId, secondParent, child, JANUARY, null, JANUARY));
+
+        assertThatThrownBy(() -> graph.validateAt(FEBRUARY, relationships))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("duplicate legal-entity relationship id");
+    }
+
+    @Test
     void supportsMultipleParentsWithoutInventingSingleParentSemantics() {
         LegalEntityId firstParent = LegalEntityId.generate();
         LegalEntityId secondParent = LegalEntityId.generate();
