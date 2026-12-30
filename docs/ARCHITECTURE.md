@@ -38,7 +38,15 @@ A subsidiary is a separate `LegalEntity`, not an `OrganizationUnitType`. A unit'
 
 ### Ownership and governance
 
-Ownership records should represent a party's holding in a legal entity, with effective dates and traceable changes. Governance records should represent offices, appointments, mandates, committees, resolutions, and decisions. Avoid storing percentages as floating-point values; define precision, share class, denominator, and effective period before implementing ownership calculations.
+The first ownership slice is an `OwnershipRegister` aggregate scoped to one `LegalEntityId`. It owns immutable share-class definitions, current direct shareholder positions, and an append-only history of issue, transfer, and cancellation changes. Each shareholder is referenced by canonical `PartyId`; the application boundary verifies that the legal entity and shareholder Parties exist and are eligible under the applicable jurisdiction. The aggregate does not create Party records.
+
+`ShareQuantity` uses `BigDecimal` with a bounded precision (18 digits, at most 8 fractional digits); binary floating-point is prohibited. A share class declares its authorized quantity and issuance cannot exceed that ceiling. Transfers and cancellations cannot exceed the current holder's position. Changes are applied in non-decreasing effective-time order and retain both effective and recorded timestamps. This initial model deliberately rejects retroactive changes rather than silently rewriting the current cap table; corrections need an explicit, auditable correction workflow.
+
+Direct ownership analysis is a pure domain service over the append-only change history. It reconstructs positions at an explicit effective timestamp, calculates ownership percentage only within each share class, and calculates voting control using each class's explicit `VotingWeight` (votes per share). Legacy share-class construction defaults to one vote per share for source compatibility; non-voting classes use zero. No aggregate ownership percentage is produced across unlike share classes, and non-voting shares do not inflate the voting denominator. Percentages use decimal arithmetic at a documented scale and rounding mode.
+
+This remains direct ownership and voting power only. It does not yet determine beneficial owners, indirect ownership chains, legal parent-subsidiary control, share valuation, dividends, capital contributions, or accounting balances. Those require explicit graph edges, jurisdiction-specific control rules, and effective-dated legal relationship contracts; do not infer beneficial ownership from direct share percentages alone. Finance owns valuation and accounting; `numou-syirkah` owns partnership agreements, partner economics, and capital-contribution lifecycles.
+
+Governance remains a separate capability: offices, director/officer appointments, mandates, committees, resolutions, meeting decisions, and evidence references. Governance office holders reference PartyId; employment and job positions remain Workforce concerns, and permissions remain Security concerns.
 
 ### Compliance
 
