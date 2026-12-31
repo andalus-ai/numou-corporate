@@ -25,8 +25,8 @@ public record OwnershipPath(
         shareholderChain = List.copyOf(Objects.requireNonNull(shareholderChain, "shareholderChain cannot be null"));
         Objects.requireNonNull(attributableOwnershipPercentage, "attributableOwnershipPercentage cannot be null");
         if (legalEntityChain.isEmpty() || shareholderChain.isEmpty()
-                || shareholderChain.get(shareholderChain.size() - 1) != individualPartyId
-                && !shareholderChain.get(shareholderChain.size() - 1).equals(individualPartyId)) {
+                || legalEntityChain.size() != shareholderChain.size()
+                || !shareholderChain.get(shareholderChain.size() - 1).equals(individualPartyId)) {
             throw new IllegalArgumentException("ownership path must terminate at its individual Party");
         }
         if (attributableOwnershipPercentage.signum() <= 0
