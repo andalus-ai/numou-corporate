@@ -54,6 +54,17 @@ Direct ownership and voting analysis do not, by themselves, determine beneficial
 
 This is a relationship-graph foundation, not a legal conclusion engine. It does not equate a parent-subsidiary assertion with a percentage of shares, voting rights, or beneficial ownership. Indirect ownership and beneficial-owner determinations require explicit shareholder-to-legal-entity identity mapping, complete effective-dated share/voting data, and jurisdiction-configurable rules with traceable evidence. No default beneficial-ownership threshold is embedded in the domain. Legal and regulatory interpretations remain policy inputs; missing or ambiguous data must produce an indeterminate result rather than an invented owner.
 
+
+#### Indirect ownership and beneficial-owner screening (M3.2c foundation)
+
+`DirectOwnershipInterest` is the normalized, effective-dated economic ownership edge consumed by the look-through service. The application adapter must derive it from authoritative register evidence and applicable share-class/jurisdiction rules. It must not add percentages across unlike share classes or treat votes-per-share as economic ownership. The input is scoped to one legal entity and one shareholder Party and carries effective and recorded timestamps.
+
+`BeneficialOwnershipAnalysisService` traverses ownership edges from a target legal entity through explicitly supplied canonical Party-to-`LegalEntityId` associations. Only Parties independently verified as natural persons by the ecosystem/application boundary are terminal beneficial-owner candidates. An unmapped Party is reported as unresolved and makes the result `INCOMPLETE`; it is never silently assumed to be a person or ignored. Corporate ownership cycles, duplicate active edges, and normalized direct totals above 100 percent are rejected.
+
+Each path is retained with its legal-entity chain, shareholder Party chain, and multiplicative attributable ownership percentage. Distinct paths to the same verified individual are aggregated, with totals above 100 percent rejected. The result records jurisdiction, policy code/version, threshold, as-of instant, completeness, candidate positions, and unresolved Parties. `BeneficialOwnershipPolicy` requires an explicit jurisdiction, version, effective interval, and ownership threshold; the domain supplies no universal threshold.
+
+This is an explainable ownership-threshold screen, not a complete legal determination of beneficial ownership. It does not calculate indirect voting control, contractual control, nominee/trust arrangements, control by other means, or legal exceptions. It does not infer an ownership percentage from parent-subsidiary relationships. Those determinations require further jurisdiction-specific policy and evidence. A complete result means the supplied ownership graph was fully traversed under this model, not that every legal form of control has been assessed. Finance remains responsible for valuation/accounting; `numou-syirkah` remains responsible for partnership agreements and partner economics.
+
 Governance remains a separate capability: offices, director/officer appointments, mandates, committees, resolutions, meeting decisions, and evidence references. Governance office holders reference PartyId; employment and job positions remain Workforce concerns, and permissions remain Security concerns.
 
 ### Compliance
