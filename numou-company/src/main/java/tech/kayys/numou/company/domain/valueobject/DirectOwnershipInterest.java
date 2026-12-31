@@ -32,9 +32,15 @@ public record DirectOwnershipInterest(
         Objects.requireNonNull(ownershipPercentage, "ownershipPercentage cannot be null");
         Objects.requireNonNull(effectiveFrom, "effectiveFrom cannot be null");
         Objects.requireNonNull(recordedAt, "recordedAt cannot be null");
-        if (ownershipPercentage.signum() <= 0 || ownershipPercentage.compareTo(HUNDRED) > 0) {
+        BigDecimal normalized = ownershipPercentage.stripTrailingZeros();
+        if (normalized.scale() < 0) normalized = normalized.setScale(0);
+        if (normalized.signum() <= 0 || normalized.compareTo(HUNDRED) > 0) {
             throw new IllegalArgumentException("ownershipPercentage must be greater than 0 and at most 100");
         }
+        if (normalized.scale() > 8 || normalized.precision() > 18) {
+            throw new IllegalArgumentException("ownershipPercentage supports at most 18 digits and 8 decimal places");
+        }
+        ownershipPercentage = normalized;
         if (effectiveUntil != null && !effectiveUntil.isAfter(effectiveFrom)) {
             throw new IllegalArgumentException("effectiveUntil must be after effectiveFrom");
         }
