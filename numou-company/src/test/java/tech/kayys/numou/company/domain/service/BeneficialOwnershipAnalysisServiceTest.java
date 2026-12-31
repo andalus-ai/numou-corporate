@@ -37,7 +37,7 @@ class BeneficialOwnershipAnalysisServiceTest {
                 Map.of(holdingParty, holding), Set.of(individual), "25");
 
         assertThat(result.completeness()).isEqualTo(BeneficialOwnershipAnalysisResult.Completeness.COMPLETE);
-        assertThat(result.beneficialOwners()).singleElement().satisfies(owner -> {
+        assertThat(result.beneficialOwnerCandidates()).singleElement().satisfies(owner -> {
             assertThat(owner.individualPartyId()).isEqualTo(individual);
             assertThat(owner.attributableOwnershipPercentage()).isEqualByComparingTo("30.00000000");
             assertThat(owner.ownershipThresholdMet()).isTrue();
