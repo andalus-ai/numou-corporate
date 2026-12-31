@@ -18,7 +18,7 @@ public record BeneficialOwnershipAnalysisResult(
         String policyVersion,
         BigDecimal ownershipThresholdPercentage,
         Completeness completeness,
-        List<BeneficialOwnerPosition> beneficialOwners,
+        List<BeneficialOwnerPosition> beneficialOwnerCandidates,
         List<PartyId> unresolvedShareholderParties
 ) implements Serializable {
 
@@ -32,7 +32,7 @@ public record BeneficialOwnershipAnalysisResult(
         Objects.requireNonNull(policyVersion, "policyVersion cannot be null");
         Objects.requireNonNull(ownershipThresholdPercentage, "ownershipThresholdPercentage cannot be null");
         Objects.requireNonNull(completeness, "completeness cannot be null");
-        beneficialOwners = List.copyOf(Objects.requireNonNull(beneficialOwners, "beneficialOwners cannot be null"));
+        beneficialOwnerCandidates = List.copyOf(Objects.requireNonNull(beneficialOwnerCandidates, "beneficialOwnerCandidates cannot be null"));
         unresolvedShareholderParties = List.copyOf(Objects.requireNonNull(
                 unresolvedShareholderParties, "unresolvedShareholderParties cannot be null"));
         if (completeness == Completeness.COMPLETE && !unresolvedShareholderParties.isEmpty()) {
