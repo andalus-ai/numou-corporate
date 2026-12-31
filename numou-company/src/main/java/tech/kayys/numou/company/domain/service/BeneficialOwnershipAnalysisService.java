@@ -17,6 +17,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.math.MathContext;
 import java.util.Objects;
 import java.util.Set;
 
@@ -84,7 +85,7 @@ public final class BeneficialOwnershipAnalysisService {
         validateDirectTotals(byOwnedEntity);
 
         Traversal traversal = new Traversal(entityByParty, individuals, byOwnedEntity);
-        traversal.walk(subject, instant, BigDecimal.ONE,
+        traversal.walk(subject, BigDecimal.ONE,
                 new ArrayList<>(List.of(subject)), new ArrayList<>(), new HashSet<>());
 
         List<BeneficialOwnerPosition> owners = traversal.pathsByIndividual.entrySet().stream()
@@ -143,7 +144,6 @@ public final class BeneficialOwnershipAnalysisService {
 
         private void walk(
                 LegalEntityId currentEntity,
-                Instant asOf,
                 BigDecimal cumulativeFraction,
                 List<LegalEntityId> entityChain,
                 List<PartyId> shareholderChain,
@@ -154,7 +154,7 @@ public final class BeneficialOwnershipAnalysisService {
             for (DirectOwnershipInterest interest : byOwnedEntity.getOrDefault(currentEntity, List.of())) {
                 BigDecimal nextFraction = cumulativeFraction
                         .multiply(interest.ownershipPercentage())
-                        .divide(HUNDRED, 16, java.math.RoundingMode.HALF_UP);
+                        .divide(HUNDRED, MathContext.DECIMAL128);
                 List<PartyId> nextShareholders = new ArrayList<>(shareholderChain);
                 nextShareholders.add(interest.shareholderPartyId());
 
@@ -178,7 +178,7 @@ public final class BeneficialOwnershipAnalysisService {
                 }
                 List<LegalEntityId> nextEntities = new ArrayList<>(entityChain);
                 nextEntities.add(parentEntity);
-                walk(parentEntity, asOf, nextFraction, nextEntities, nextShareholders,
+                walk(parentEntity, nextFraction, nextEntities, nextShareholders,
                         new HashSet<>(pathEntities));
             }
         }
