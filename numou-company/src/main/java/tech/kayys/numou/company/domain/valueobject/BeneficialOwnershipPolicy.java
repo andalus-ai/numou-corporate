@@ -27,10 +27,15 @@ public record BeneficialOwnershipPolicy(
         policyVersion = requireText(policyVersion, "policyVersion");
         Objects.requireNonNull(ownershipThresholdPercentage, "ownershipThresholdPercentage cannot be null");
         Objects.requireNonNull(effectiveFrom, "effectiveFrom cannot be null");
-        if (ownershipThresholdPercentage.signum() <= 0
-                || ownershipThresholdPercentage.compareTo(HUNDRED) > 0) {
+        BigDecimal normalizedThreshold = ownershipThresholdPercentage.stripTrailingZeros();
+        if (normalizedThreshold.scale() < 0) normalizedThreshold = normalizedThreshold.setScale(0);
+        if (normalizedThreshold.signum() <= 0 || normalizedThreshold.compareTo(HUNDRED) > 0) {
             throw new IllegalArgumentException("ownership threshold must be greater than 0 and at most 100");
         }
+        if (normalizedThreshold.scale() > 8 || normalizedThreshold.precision() > 18) {
+            throw new IllegalArgumentException("ownership threshold supports at most 18 digits and 8 decimal places");
+        }
+        ownershipThresholdPercentage = normalizedThreshold;
         if (effectiveUntil != null && !effectiveUntil.isAfter(effectiveFrom)) {
             throw new IllegalArgumentException("effectiveUntil must be after effectiveFrom");
         }
